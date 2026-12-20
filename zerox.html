@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JUIX whitelist</title>
+<link rel="icon" href="https://raw.githubusercontent.com/juixcx/jui-99/879075e95a7d841e1859fefbb9291b5c3dbe9163/file_00000000b19c82119a08c4a5ef92d489.png" />
+<style>
+  :root{
+    --bg:#0a0620; --panel:#0a0620; --panel-deep:#140a30;
+    --border:#8b5cf6; --border-soft:rgba(139,92,246,.25); --border-hover:#c4b5fd;
+    --accent:#8b5cf6; --accent2:#ec4899; --accent3:#60a5fa; --accent4:#a78bfa;
+    --text:#f0eaff; --muted:#6a5a95; --danger:#ff5588; --ok:#4ade80;
+    --input-bg:rgba(20,10,48,.75);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#000;color:var(--text);font-family:'Courier New',ui-monospace,monospace;font-size:13px;line-height:1.5;min-height:100vh;padding:24px 18px 80px;overflow-x:hidden;position:relative;}
+  #galaxy-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .stars{display:none}
+  .wrap{position:relative;z-index:1;max-width:920px;margin:0 auto}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand-img{width:52px;height:52px;border-radius:0;border:2px solid var(--accent);padding:2px;object-fit:cover;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(236,72,153,.1));box-shadow:0 0 20px rgba(139,92,246,.8),inset 0 0 20px rgba(139,92,246,.2);position:relative;}
+  .brand-text{display:flex;flex-direction:column;min-width:0}
+  .brand-title{font-size:22px;font-weight:900;color:#c4b5fd;letter-spacing:4px;text-shadow:0 0 10px rgba(139,92,246,.8);text-transform:uppercase}
+  .brand-sub{font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+  .user-info{display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(20,10,48,.75);border:1px solid var(--accent);border-radius:0;font-size:11px;color:#c4b5fd;letter-spacing:1px;backdrop-filter:blur(10px)}
+  .user-avatar{width:24px;height:24px;border:1px solid var(--accent2);background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff}
+  .logout-btn{background:rgba(236,72,153,.1);color:var(--accent2);border:1px solid var(--accent2);padding:9px 16px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;backdrop-filter:blur(10px)}
+  .logout-btn:hover{background:var(--accent2);color:#fff;box-shadow:0 0 20px rgba(236,72,153,.6)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--accent);margin-bottom:24px;border:1px solid var(--accent);box-shadow:0 0 40px rgba(139,92,246,.3)}
+  .stat{padding:24px 16px;background:rgba(10,6,32,.85);position:relative;text-align:left;backdrop-filter:blur(10px)}
+  .stat::before{content:"";position:absolute;top:0;left:0;width:20px;height:2px;background:var(--accent)}
+  .stat:nth-child(2)::before{background:var(--accent2)}
+  .stat:nth-child(3)::before{background:var(--accent3)}
+  .stat:nth-child(4)::before{background:var(--accent4)}
+  .stat-value{font-size:32px;font-weight:900;color:#c4b5fd;letter-spacing:-1px;text-shadow:0 0 15px rgba(139,92,246,.6)}
+  .stat:nth-child(2) .stat-value{color:#f9a8d4;text-shadow:0 0 15px rgba(236,72,153,.6)}
+  .stat:nth-child(3) .stat-value{color:#93c5fd;text-shadow:0 0 15px rgba(96,165,250,.6)}
+  .stat:nth-child(4) .stat-value{color:#c4b5fd;text-shadow:0 0 15px rgba(167,139,250,.6)}
+  .stat-value.pulse{transform:scale(1.1)}
+  .stat-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:6px;text-transform:uppercase;font-weight:700}
+  .stat.live .stat-value::after{content:"●";color:var(--accent2);margin-left:8px;font-size:12px;animation:pulse 1s infinite;text-shadow:0 0 10px #ec4899;vertical-align:middle}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+  .tabs{display:flex;gap:1px;background:var(--accent);margin-bottom:24px;border:1px solid var(--accent);box-shadow:0 0 40px rgba(139,92,246,.3);flex-wrap:wrap}
+  .tab{flex:1;padding:14px 12px;background:rgba(10,6,32,.85);border:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .15s;min-width:100px;backdrop-filter:blur(10px)}
+  .tab:hover{color:#c4b5fd;background:rgba(20,10,48,.9)}
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;text-shadow:0 0 10px rgba(255,255,255,.5)}
+
+  .panel{display:none}
+  .panel.active{display:block;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .card{padding:28px;background:rgba(10,6,32,.85);border:1px solid var(--accent);box-shadow:0 0 60px rgba(139,92,246,.2),inset 0 0 40px rgba(139,92,246,.05);backdrop-filter:blur(10px)}
+  .card h3,.detail-title{font-size:14px;font-weight:900;color:#c4b5fd;letter-spacing:3px;margin-bottom:20px;text-transform:uppercase}
+  .card h3::before,.detail-title::before{content:"> ";color:var(--accent2)}
+
+  label{display:block;font-size:10px;color:var(--muted);letter-spacing:2px;font-weight:700;margin-bottom:8px;margin-top:18px;text-transform:uppercase}
+  label:first-child{margin-top:0}
+  label::before{content:"# ";color:var(--accent)}
+
+  input,textarea,select{width:100%;padding:14px;background:var(--input-bg);border:1px solid var(--accent);color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:all .2s;border-radius:0;-webkit-appearance:none;appearance:none;backdrop-filter:blur(10px)}
+  input::placeholder,textarea::placeholder{color:#4a3a75}
+  input:focus,textarea:focus,select:focus{box-shadow:0 0 20px rgba(139,92,246,.6),inset 0 0 10px rgba(139,92,246,.1);border-color:#c4b5fd}
+  textarea{min-height:180px;resize:vertical;font-family:inherit;font-size:12px;line-height:1.6}
+  select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c4b5fd'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:36px}
+
+  button.btn{width:100%;padding:16px;margin-top:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .15s;box-shadow:0 0 30px rgba(139,92,246,.5);border-radius:0}
+  button.btn:hover{box-shadow:0 0 50px rgba(139,92,246,.9);transform:translateY(-2px)}
+  button.btn:disabled{opacity:.6;cursor:wait;transform:none}
+  button.ghost{background:rgba(20,10,48,.6);color:#c4b5fd;border:1px solid var(--accent);box-shadow:none;backdrop-filter:blur(10px)}
+  button.ghost:hover{background:rgba(139,92,246,.15);box-shadow:0 0 30px rgba(139,92,246,.4);transform:none}
+
+  .out{background:rgba(20,10,48,.85);border:1px solid var(--accent);padding:16px;margin-top:16px;font-family:inherit;font-size:11px;word-break:break-all;white-space:pre-wrap;color:#c4b5fd;line-height:1.7;min-height:20px;backdrop-filter:blur(10px)}
+  .out:empty{display:none}
+  .hint-box{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.6;background:rgba(139,92,246,.08);padding:10px 14px;border-left:2px solid var(--accent)}
+  .hint-box a{color:var(--accent2)}
+
+  .toggle-box{display:flex;align-items:center;gap:12px;padding:14px;background:var(--input-bg);border:1px solid var(--accent);cursor:pointer;user-select:none;transition:all .2s;backdrop-filter:blur(10px)}
+  .toggle-box:hover{border-color:var(--border-hover)}
+  .toggle-check{width:22px;height:22px;border:2px solid var(--accent);background:var(--input-bg);display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:14px;flex-shrink:0;transition:all .15s}
+  .toggle-box.on{border-color:var(--ok);box-shadow:0 0 20px rgba(74,222,128,.4)}
+  .toggle-box.on .toggle-check{background:var(--ok);border-color:var(--ok);color:#000}
+  .toggle-title{color:#c4b5fd;font-weight:700;font-size:13px}
+  .toggle-sub{color:var(--muted);font-size:11px;margin-top:2px}
+
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px;background:rgba(10,6,32,.85);border:1px solid var(--accent);backdrop-filter:blur(10px)}
+  th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border-soft);border-right:1px solid var(--border-soft);vertical-align:top}
+  th:last-child,td:last-child{border-right:none}
+  tr:last-child td{border-bottom:none}
+  th{color:#c4b5fd;font-size:9px;text-transform:uppercase;letter-spacing:2px;font-weight:900;background:rgba(139,92,246,.1)}
+
+  .key-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(139,92,246,.14);border:1px solid var(--accent);padding:3px 8px;font-family:inherit;font-size:9px;margin:2px 4px 2px 0;color:#c4b5fd}
+  .key-chip.banned{background:rgba(255,85,136,.1);border-color:var(--danger);color:var(--danger);text-decoration:line-through}
+
+  .btn-mini{background:rgba(20,10,48,.6);border:1px solid var(--accent);color:#c4b5fd;padding:4px 8px;font-size:9px;font-family:inherit;font-weight:700;cursor:pointer;text-transform:uppercase;margin:2px 2px 2px 0;letter-spacing:1px;transition:all .15s}
+  .btn-mini:hover{background:var(--accent);color:#fff;box-shadow:0 0 15px rgba(139,92,246,.6)}
+
+  .online-dot,.offline-dot{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:middle}
+  .online-dot{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.5s infinite}
+  .offline-dot{background:#555}
+
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:12px;letter-spacing:1px}
+  a{color:var(--accent3);text-decoration:none}
+  a:hover{color:var(--accent2)}
+
+  .login-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:420px;background:rgba(10,6,32,.9);border:1px solid var(--accent);padding:36px 28px;box-shadow:0 0 60px rgba(139,92,246,.4),inset 0 0 40px rgba(139,92,246,.05);text-align:center;position:relative;backdrop-filter:blur(15px)}
+  .login-card::before{content:"";position:absolute;top:-1px;left:20px;width:60px;height:2px;background:var(--accent2)}
+  .login-card::after{content:"";position:absolute;bottom:-1px;right:20px;width:60px;height:2px;background:var(--accent3)}
+  .login-logo{width:90px;height:90px;border:2px solid var(--accent);padding:4px;margin-bottom:20px;object-fit:cover;box-shadow:0 0 30px rgba(139,92,246,.6)}
+  .login-title{font-size:28px;font-weight:900;color:#c4b5fd;letter-spacing:6px;text-shadow:0 0 15px rgba(139,92,246,.8);margin-bottom:8px}
+  .login-sub{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+  .login-card input{text-align:left;margin-bottom:14px}
+  .login-err{background:rgba(255,85,136,.1);border:1px solid var(--danger);color:var(--danger);padding:12px;font-size:11px;margin-top:14px;display:none;letter-spacing:1px}
+  .login-err.show{display:block}
+  .divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--muted);font-size:10px;letter-spacing:3px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border-soft)}
+  .google-btn{width:100%;background:#fff;color:#111;border:1px solid #fff;padding:14px 20px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;letter-spacing:1px;text-transform:uppercase}
+  .google-btn:hover{background:transparent;color:#fff}
+  .google-btn svg{width:18px;height:18px}
+  .auth-toggle{text-align:center;margin-top:20px;font-size:11px;color:var(--muted);letter-spacing:1px}
+  .auth-toggle a{color:var(--accent2);cursor:pointer;font-weight:700;margin-left:6px;letter-spacing:2px;text-transform:uppercase}
+
+  .detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--accent);margin:20px 0;border:1px solid var(--accent)}
+  .detail-stat{padding:16px 10px;background:rgba(10,6,32,.85);text-align:center}
+  .detail-stat .v{font-size:22px;font-weight:900;color:#c4b5fd;text-shadow:0 0 15px rgba(139,92,246,.6)}
+  .detail-stat .l{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px;text-transform:uppercase}
+  .detail-tabs{display:flex;gap:1px;background:var(--accent);margin-bottom:16px;border:1px solid var(--accent)}
+  .detail-tab{flex:1;padding:10px;background:rgba(10,6,32,.85);border:none;color:var(--muted);font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .15s}
+  .detail-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .detail-title{font-size:14px;font-weight:900;color:#c4b5fd;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase}
+  .detail-sub{font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:.5px}
+  .detail-sub code{color:#c4b5fd;background:rgba(139,92,246,.1);padding:2px 8px;font-family:inherit;border:1px solid var(--border-soft)}
+  .action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .btn-sm{padding:10px 16px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--accent);font-family:inherit;text-transform:uppercase;letter-spacing:2px;transition:all .15s;background:rgba(20,10,48,.6);color:#c4b5fd}
+  .btn-toggle-on{background:rgba(74,222,128,.1);color:var(--ok);border-color:var(--ok)}
+  .btn-toggle-on:hover{background:var(--ok);color:#000}
+  .btn-toggle-off{background:rgba(255,85,136,.1);color:var(--danger);border-color:var(--danger)}
+  .btn-toggle-off:hover{background:var(--danger);color:#fff}
+  .btn-danger{background:rgba(255,85,136,.05);color:var(--danger);border-color:var(--danger)}
+  .btn-danger:hover{background:var(--danger);color:#fff}
+  .btn-copy{background:rgba(20,10,48,.6);color:#c4b5fd;border-color:var(--accent)}
+  .btn-copy:hover{background:var(--accent);color:#fff}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-card{background:rgba(10,6,32,.95);border:1px solid var(--accent);padding:36px 28px;max-width:500px;width:100%;box-shadow:0 0 80px rgba(139,92,246,.5),inset 0 0 40px rgba(139,92,246,.05);text-align:center;position:relative;max-height:90vh;overflow-y:auto;backdrop-filter:blur(20px)}
+  .modal-card::before{content:"";position:absolute;top:-1px;left:20px;width:80px;height:2px;background:var(--accent2)}
+  .modal-card::after{content:"";position:absolute;bottom:-1px;right:20px;width:80px;height:2px;background:var(--accent3)}
+  .modal-title{font-size:22px;font-weight:900;color:#c4b5fd;letter-spacing:4px;text-shadow:0 0 15px rgba(139,92,246,.8);margin-bottom:12px;text-transform:uppercase}
+  .modal-sub{color:var(--muted);font-size:12px;margin-bottom:24px;line-height:1.6;letter-spacing:.5px}
+  .modal-card input{text-align:center;font-family:inherit;font-size:15px;letter-spacing:2px;margin-bottom:16px}
+  .modal-err{background:rgba(255,85,136,.1);border:1px solid var(--danger);color:var(--danger);padding:12px;font-size:11px;margin-top:12px;display:none;letter-spacing:1px}
+  .modal-err.show{display:block}
+  .modal-back-btn{position:absolute;top:16px;left:16px;background:transparent;border:1px solid var(--accent);color:#c4b5fd;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:2px;text-transform:uppercase;transition:all .2s}
+  .modal-back-btn:hover{background:var(--accent);color:#fff;box-shadow:0 0 20px rgba(139,92,246,.6)}
+
+  .badge{display:inline-block;padding:3px 10px;font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;border:1px solid}
+  .badge-super{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  .badge-admin{background:rgba(96,165,250,.1);color:var(--accent3);border-color:var(--accent3)}
+  .badge-user{background:rgba(139,92,246,.1);color:#c4b5fd;border-color:var(--accent)}
+
+  .keygen-box{background:rgba(20,10,48,.85);border:1px solid var(--accent);padding:16px;font-family:inherit;font-size:13px;color:#c4b5fd;margin-top:16px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:12px;backdrop-filter:blur(10px)}
+  .keygen-box code{flex:1;letter-spacing:1px}
+  .keygen-box button{background:transparent;border:1px solid var(--accent);color:#c4b5fd;padding:6px 14px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:2px;text-transform:uppercase}
+  .keygen-box button:hover{background:var(--accent);color:#fff}
+
+  @media (max-width:520px){
+    body{padding:16px 12px 60px}
+    .brand-img{width:42px;height:42px}
+    .brand-title{font-size:16px;letter-spacing:2px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat-value{font-size:22px}
+    .tabs{gap:1px}
+    .tab{padding:11px 6px;font-size:10px;min-width:auto;letter-spacing:1px}
+    .card{padding:18px}
+    table{font-size:10px}
+    th,td{padding:9px 6px}
+    .user-info{padding:5px 8px;font-size:10px}
+    .detail-grid{grid-template-columns:repeat(2,1fr)}
+    .login-title{font-size:22px;letter-spacing:4px}
+  }
+</style>
+</head>
+<body>
+<canvas id="galaxy-canvas"></canvas>
+<div class="stars" id="stars"></div>
+
+<div id="redeem-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <button class="modal-back-btn" onclick="doLogout()">← ออก</button>
+    <div class="modal-title">Access Required</div>
+    <div class="modal-sub">
+      ใส่ access key เพื่อเข้าใช้งาน JUIX<br>
+      <span style="font-size:11px;color:#4a3a75;">ไม่เคยมี key? ติดต่อ admin</span>
+    </div>
+    <input id="redeem-input" placeholder="JUIX-USER-XXXX..." />
+    <button class="btn" onclick="submitRedeem()" id="redeem-btn">Redeem Key</button>
+    <div class="modal-err" id="redeem-err"></div>
+  </div>
+</div>
+
+<div id="login-screen" class="login-wrap" style="display:none;">
+  <div class="login-card">
+    <img class="login-logo" id="login-logo" src="" alt="JUIX" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%3C/text%3E%3C/svg%3E'" />
+    <div class="login-title">JUIX</div>
+    <div class="login-sub" id="auth-sub">sign in to continue</div>
+    <input id="login-email" type="email" placeholder="email" autocomplete="email" />
+    <input id="login-pass" type="password" placeholder="password" autocomplete="current-password" />
+    <input id="login-name" type="text" placeholder="name (register only)" style="display:none" />
+    <button class="btn" id="auth-btn" onclick="doAuth()">sign in</button>
+    <div class="divider">or</div>
+    <button class="google-btn" onclick="doGoogle()">
+      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <div class="auth-toggle">
+      <span id="auth-toggle-text">Don't have an account?</span>
+      <a onclick="toggleAuthMode()" id="auth-toggle-link">Register</a>
+    </div>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<div class="wrap" id="dashboard" style="display:none;">
+  <div class="topbar">
+    <div class="brand">
+      <img class="brand-img" id="brand-logo" src="" alt="JUIX" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%3C/text%3E%3C/svg%3E'" />
+      <div class="brand-text">
+        <div class="brand-title">JUIX <span id="role-badge"></span></div>
+        <div class="brand-sub">whitelist system</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div id="user-email" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">logout</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat live"><div class="stat-value" id="stat-online">0</div><div class="stat-label">online_now</div></div>
+    <div class="stat"><div class="stat-value" id="stat-users">0</div><div class="stat-label">total_users</div></div>
+    <div class="stat"><div class="stat-value" id="stat-keys">0</div><div class="stat-label">keys</div></div>
+    <div class="stat"><div class="stat-value" id="stat-hits">0</div><div class="stat-label">executions</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="create">create</div>
+    <div class="tab" data-tab="users">users</div>
+    <div class="tab" data-tab="keys">keys</div>
+    <div class="tab" data-tab="providers">providers</div>
+    <div class="tab" data-tab="all-providers" id="tab-all-providers" style="display:none;">all</div>
+    <div class="tab" data-tab="super" id="tab-super" style="display:none;">super</div>
+  </div>
+  <div class="panel active" id="panel-create">
+    <div class="card">
+      <h3>Create Provider</h3>
+      <label>Provider Name</label>
+      <input id="p-name" placeholder="my-cool-script" />
+      <label>Logo (Roblox Asset ID)</label>
+      <input id="p-logo" placeholder="rbxassetid://1234567890" />
+      <div class="hint-box">
+        รูปค่าย <strong>rbxassetid</strong> -<br>
+        1. ไปที่ <a href="https://www.roblox.com/develop?View=13" target="_blank">roblox.com/develop</a><br>
+        2. Upload รูป → รอ approve<br>
+        3. ก็อป Asset ID → ใส่
+      </div>
+      <label>Script Source (Lua)</label>
+      <textarea id="p-script" placeholder="-- your main lua script here" style="min-height:280px"></textarea>
+      
+      <label>Mode</label>
+      <div id="p-keyless-toggle" class="toggle-box" onclick="toggleCreateKeyless()">
+        <div id="p-keyless-box" class="toggle-check"></div>
+        <div style="flex:1;">
+          <div class="toggle-title">🔓 Keyless Mode</div>
+          <div class="toggle-sub">ไม่ต้องใช้คีย์ — เปลี่ยนModeได้ใน Providerของตัวเองครับผม</div>
+        </div>
+      </div>
+      
+      <button class="btn" onclick="createProvider(this)">Execute Create</button>
+      <div class="out" id="create-out"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-users">
+    <div class="card">
+      <h3>Users</h3>
+      <label>Filter by Provider</label>
+      <select id="u-provider">
+        <option value="">— ทั้งหมด —</option>
+      </select>
+      <button class="btn ghost" onclick="loadUsers()">Load Users</button>
+      <div id="users-out"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-keys">
+    <div class="card">
+      <h3>Create Key</h3>
+      <label>Provider</label>
+      <select id="k-provider">
+        <option value="">— เลือก provider —</option>
+      </select>
+      <label>Expires in Days</label>
+      <input id="k-expires" type="number" placeholder="30 (blank = never)" />
+      <label>Note</label>
+      <input id="k-note" placeholder="for Nono" />
+      <label>Max Uses (จำนวนคนใช้ได้)</label>
+      <input id="k-maxuses" type="number" min="1" max="999" value="1" placeholder="1" />
+      <div class="hint-box">1 = เครื่องเดียว · 3 = ผูก HWID ได้ 3 เครื่อง</div>
+      <button class="btn" onclick="createKey(this)">Create Key</button>
+      <div class="out" id="key-out"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-providers">
+    <div class="card">
+      <h3>My Providers</h3>
+      <button class="btn ghost" onclick="loadProviders()">Refresh</button>
+      <div id="providers-out"></div>
+      <div id="provider-detail" style="display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-soft)"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-all-providers">
+    <div class="card">
+      <h3>All Providers</h3>
+      <button class="btn ghost" onclick="loadAllProviders()">Refresh</button>
+      <div id="all-providers-out"></div>
+      <div id="all-provider-detail" style="display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-soft)"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-super">
+    <div class="card" style="margin-bottom:20px">
+      <h3>Access Keys</h3>
+      <label>Type</label>
+      <select id="ak-type">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <label>Expires in Days</label>
+      <input id="ak-days" type="number" placeholder="30" />
+      <label>Note</label>
+      <input id="ak-note" placeholder="for customer A" />
+      <label>Max Uses (จำนวนคนใช้ได้)</label>
+      <input id="ak-maxuses" type="number" min="1" max="999" value="1" placeholder="1" />
+      <div class="hint-box">1 = ใช้ได้คนเดียว · 5 = ใช้ได้ 5 คน</div>
+      <button class="btn" onclick="createAccessKey(this)">Generate Key</button>
+      <div id="ak-out"></div>
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border-soft)">
+        <button class="btn ghost" onclick="loadAccessKeys()">Load Keys</button>
+        <div id="ak-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>All Users</h3>
+      <button class="btn ghost" onclick="loadSuperUsers()">Load Users</button>
+      <div id="super-users-out"></div>
+    </div>
+  </div>
+</div>
+
+<div id="key-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card" style="max-width:520px;text-align:left;">
+    <div class="modal-title" style="text-align:center;">Key Details</div>
+    <div id="key-modal-body"></div>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button class="btn-sm btn-copy" style="flex:1;padding:12px;" onclick="copyKey(document.getElementById('km-key').textContent)">📋 Copy Key</button>
+      <button class="btn-sm" style="flex:1;padding:12px;background:transparent;color:#c4b5fd;border:1px solid var(--accent)" onclick="closeKeyModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="accesskey-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card" style="max-width:520px;text-align:left;">
+    <div class="modal-title" style="text-align:center;">Access Key Details</div>
+    <div id="accesskey-modal-body"></div>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button class="btn-sm btn-copy" style="flex:1;padding:12px;" onclick="copyKey(document.getElementById('akm-key').textContent)">📋 Copy Key</button>
+      <button class="btn-sm" style="flex:1;padding:12px;background:transparent;color:#c4b5fd;border:1px solid var(--accent)" onclick="closeAccessKeyModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "";
+const LOGO_URL = "https://raw.githubusercontent.com/juixcx/jui-99/879075e95a7d841e1859fefbb9291b5c3dbe9163/file_00000000b19c82119a08c4a5ef92d489.png";
+
+let SESSION = localStorage.getItem("juix_session") || null;
+let isRegisterMode = false;
+let CURRENT_USER = null;
+let CREATE_KEYLESS = false;
+
+function toggleCreateKeyless() {
+  CREATE_KEYLESS = !CREATE_KEYLESS;
+  const box = document.getElementById("p-keyless-box");
+  const parent = document.getElementById("p-keyless-toggle");
+  if (CREATE_KEYLESS) {
+    box.textContent = "✓";
+    parent.classList.add("on");
+  } else {
+    box.textContent = "";
+    parent.classList.remove("on");
+  }
+}
+
+async function loadProviderDropdowns() {
+  try {
+    const d = await api("/api/admin/providers");
+    if (!d.ok) return;
+
+    const kSel = document.getElementById("k-provider");
+    const uSel = document.getElementById("u-provider");
+    if (!kSel || !uSel) return;
+
+    const kVal = kSel.value;
+    const uVal = uSel.value;
+
+    kSel.innerHTML = '<option value="">— เลือก provider —</option>';
+    uSel.innerHTML = '<option value="">— ทั้งหมด —</option>';
+
+    for (const p of d.providers) {
+      const label = p.name + " (" + p.id + ")" + (p.keyless ? " 🔓" : "");
+
+      const optK = document.createElement("option");
+      optK.value = p.id;
+      optK.textContent = label;
+      kSel.appendChild(optK);
+
+      const optU = document.createElement("option");
+      optU.value = p.id;
+      optU.textContent = label;
+      uSel.appendChild(optU);
+    }
+
+    if (kVal) kSel.value = kVal;
+    if (uVal) uSel.value = uVal;
+  } catch (e) {
+    console.error("loadProviderDropdowns error:", e);
+  }
+}
+
+// ============ GALAXY CANVAS BG ============
+(function initGalaxy() {
+    const canvas = document.getElementById("galaxy-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let W, H, cx, cy, dpr;
+    function resize() {
+        dpr = window.devicePixelRatio || 1;
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        canvas.style.width = W + "px"; canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = W / 2; cy = H / 2;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const PARTICLE_COUNT = 1200;
+    const particles = [];
+    const palette = [[255,255,255],[96,165,250],[139,92,246],[236,72,153],[255,200,100]];
+
+    function makeParticle() {
+        const arm = Math.floor(Math.random() * 2);
+        const t = Math.pow(Math.random(), 0.6);
+        const baseAngle = arm * Math.PI + t * 4 * Math.PI;
+        const radius = 60 + t * Math.max(W, H) * 0.55;
+        const spread = (Math.random() - 0.5) * 40 * (0.3 + t);
+        const angle = baseAngle + spread * 0.01;
+        const r = radius + spread;
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        return {
+            angle: angle, radius: r, baseRadius: r,
+            speed: 0.0005 + Math.random() * 0.0015,
+            size: 0.4 + Math.random() * 1.8,
+            color: col, alpha: 0.3 + Math.random() * 0.7,
+            twinkle: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.02 + Math.random() * 0.04,
+            drift: (Math.random() - 0.5) * 0.2,
+        };
+    }
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(makeParticle());
+
+    let corePulse = 0;
+    function draw() {
+        corePulse += 0.02;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.fillRect(0, 0, W, H);
+        const coreR = 20 + Math.sin(corePulse) * 4;
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 6);
+        grad.addColorStop(0, "rgba(255,255,255,0.9)");
+        grad.addColorStop(0.15, "rgba(120,180,255,0.6)");
+        grad.addColorStop(0.4, "rgba(60,80,200,0.25)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, coreR * 6, 0, Math.PI * 2); ctx.fill();
+
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.angle += p.speed * (1 + 100 / p.radius);
+            p.radius -= p.drift * 0.02;
+            p.twinkle += p.twinkleSpeed;
+            if (p.radius < 30) { p.radius = p.baseRadius; p.angle = Math.random() * Math.PI * 2; }
+            const x = cx + Math.cos(p.angle) * p.radius;
+            const y = cy + Math.sin(p.angle) * p.radius * 0.65;
+            const twinkle = 0.5 + Math.sin(p.twinkle) * 0.5;
+            const alpha = p.alpha * twinkle;
+            const size = p.size * (1 + twinkle * 0.5);
+            const [r, g, b] = p.color;
+            ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+            ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+            if (p.size > 1.2) {
+                const grd = ctx.createRadialGradient(x, y, 0, x, y, size * 3);
+                grd.addColorStop(0, `rgba(${r},${g},${b},${alpha * 0.5})`);
+                grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                ctx.fillStyle = grd;
+                ctx.beginPath(); ctx.arc(x, y, size * 3, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); draw();
+})();
+
+function speakWelcome(name) {
+  if (!("speechSynthesis" in window)) return;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const u = new SpeechSynthesisUtterance();
+  u.text = "ยินดีต้อนรับ " + (name || "คุณ") + " สู่ จูอิก";
+  u.lang = "th-TH"; u.rate = 0.90; u.pitch = 1.1; u.volume = 0.9;
+  const voices = speechSynthesis.getVoices();
+  const thVoice = voices.find(v => v.lang && v.lang.startsWith("th"));
+  if (thVoice) u.voice = thVoice;
+  try { speechSynthesis.speak(u); } catch (e) {}
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("login") === "ok" && urlParams.get("token")) {
+  SESSION = urlParams.get("token");
+  localStorage.setItem("juix_session", SESSION);
+  window.history.replaceState({}, "", "/");
+  setTimeout(() => speakWelcome(""), 300);
+}
+if (urlParams.get("error")) window.history.replaceState({}, "", "/");
+
+async function checkAuth() {
+  if (!SESSION) return showLogin();
+  try {
+    const r = await fetch(API + "/api/auth/access", { headers: { "x-session": SESSION } });
+    if (r.status === 403) {
+      let d = {}; try { d = await r.json(); } catch {}
+      alert("Account banned: " + (d.error || "forbidden"));
+      localStorage.removeItem("juix_session"); SESSION = null; return showLogin();
+    }
+    if (!r.ok) { localStorage.removeItem("juix_session"); SESSION = null; return showLogin(); }
+    const d = await r.json();
+    CURRENT_USER = d;
+    if (!d.hasAccess && d.role !== "super") return showRedeemModal();
+    showDashboard(d);
+  } catch (e) { console.error(e); showLogin(); }
+}
+
+function showLogin() {
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("redeem-modal").style.display = "none";
+  document.getElementById("login-logo").src = LOGO_URL;
+}
+function showRedeemModal() {
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("redeem-modal").style.display = "flex";
+}
+function showDashboard(user) {
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("redeem-modal").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("brand-logo").src = LOGO_URL;
+  document.getElementById("user-email").textContent = user.email;
+  document.getElementById("user-avatar").textContent = (user.email || "?")[0].toUpperCase();
+  document.getElementById("tab-all-providers").style.display = "none";
+  document.getElementById("tab-super").style.display = "none";
+  const badge = document.getElementById("role-badge");
+  const role = user.role || "user";
+  if (role === "super") {
+    badge.innerHTML = "<span class='badge badge-super'>SUPER</span>";
+    document.getElementById("tab-all-providers").style.display = "block";
+    document.getElementById("tab-super").style.display = "block";
+  } else if (role === "admin") {
+    badge.innerHTML = "<span class='badge badge-admin'>ADMIN</span>";
+  } else {
+    badge.innerHTML = "<span class='badge badge-user'>USER</span>";
+  }
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+  const firstTab = document.querySelector('.tab[data-tab="create"]');
+  if (firstTab) firstTab.classList.add("active");
+  document.getElementById("panel-create").classList.add("active");
+  startLiveStats();
+  loadProviderDropdowns();
+}
+
+function toggleAuthMode() {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById("auth-sub").textContent = isRegisterMode ? "create your account" : "sign in to continue";
+  document.getElementById("auth-btn").textContent = isRegisterMode ? "register" : "sign in";
+  document.getElementById("login-name").style.display = isRegisterMode ? "block" : "none";
+  document.getElementById("auth-toggle-text").textContent = isRegisterMode ? "Already have an account?" : "Don't have an account?";
+  document.getElementById("auth-toggle-link").textContent = isRegisterMode ? "Sign in" : "Register";
+  document.getElementById("login-err").classList.remove("show");
+}
+
+async function doAuth() {
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-pass").value;
+  const name = document.getElementById("login-name").value.trim();
+  const errEl = document.getElementById("login-err");
+  const btn = document.getElementById("auth-btn");
+  errEl.classList.remove("show");
+  if (!email || !password) {
+    errEl.textContent = "email and password required"; errEl.classList.add("show"); return;
+  }
+  btn.disabled = true; const orig = btn.textContent; btn.textContent = "...";
+  const endpoint = isRegisterMode ? "/api/auth/register" : "/api/auth/login";
+  const body = isRegisterMode ? { email, password, name } : { email, password };
+  try {
+    const r = await fetch(API + endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!d.ok) { errEl.textContent = d.error || "auth failed"; errEl.classList.add("show"); btn.disabled = false; btn.textContent = orig; return; }
+    SESSION = d.token; localStorage.setItem("juix_session", SESSION);
+    speakWelcome(d.user ? d.user.name : "");
+    checkAuth();
+  } catch (e) {
+    errEl.textContent = "network error"; errEl.classList.add("show");
+  }
+  btn.disabled = false; btn.textContent = orig;
+}
+
+function doGoogle() { window.location.href = API + "/api/auth/google"; }
+async function doLogout() {
+  try { await fetch(API + "/api/auth/logout", { method: "POST", headers: { "x-session": SESSION } }); } catch {}
+  localStorage.removeItem("juix_session"); SESSION = null; showLogin();
+}
+
+async function submitRedeem() {
+  const key = document.getElementById("redeem-input").value.trim();
+  const errEl = document.getElementById("redeem-err");
+  const btn = document.getElementById("redeem-btn");
+  errEl.classList.remove("show");
+  if (!key) { errEl.textContent = "please enter your key"; errEl.classList.add("show"); return; }
+  btn.disabled = true; const orig = btn.textContent; btn.textContent = "...";
+  try {
+    const r = await fetch(API + "/api/auth/redeem", { method: "POST", headers: { "Content-Type": "application/json", "x-session": SESSION }, body: JSON.stringify({ key }) });
+    const d = await r.json();
+    if (!d.ok) { errEl.textContent = d.error || "invalid key"; errEl.classList.add("show"); btn.disabled = false; btn.textContent = orig; return; }
+    alert("Redeem สำเร็จ! ยินดีต้อนรับ"); speakWelcome(""); checkAuth();
+  } catch (e) {
+    errEl.textContent = "network error"; errEl.classList.add("show");
+  }
+  btn.disabled = false; btn.textContent = orig;
+}
+
+let statsTimer = null;
+async function refreshStats() {
+  try {
+    const r = await fetch(API + "/api/stats/live");
+    const d = await r.json();
+    animateNumber("stat-online", d.online); animateNumber("stat-users", d.totalUsers);
+    animateNumber("stat-keys", d.totalKeys); animateNumber("stat-hits", d.totalHits);
+  } catch {}
+}
+function animateNumber(id, val) {
+  const el = document.getElementById(id); if (!el) return;
+  const old = parseInt(el.textContent) || 0; if (old === val) return;
+  el.textContent = val; el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 300);
+}
+function startLiveStats() {
+  refreshStats();
+  if (statsTimer) clearInterval(statsTimer);
+  statsTimer = setInterval(refreshStats, 3000);
+}
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    const panel = document.getElementById("panel-" + t.dataset.tab);
+    if (panel) panel.classList.add("active");
+    if (t.dataset.tab === "providers") loadProviders();
+    if (t.dataset.tab === "users") { loadProviderDropdowns(); loadUsers(); }
+    if (t.dataset.tab === "keys") loadProviderDropdowns();
+    if (t.dataset.tab === "all-providers") loadAllProviders();
+    if (t.dataset.tab === "super") { loadAccessKeys(); loadSuperUsers(); }
+  };
+});
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json", "x-session": SESSION } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  if (r.status === 401) { doLogout(); throw new Error("unauthorized"); }
+  if (r.status === 403) { let d = {}; try { d = await r.json(); } catch {} throw new Error(d.error || "forbidden"); }
+  return r.json();
+}
+
+async function createProvider(btn) {
+  btn.disabled = true; const t = btn.textContent; btn.textContent = "...";
+  try {
+    const d = await api("/api/provider/create", "POST", {
+      name: document.getElementById("p-name").value,
+      script: document.getElementById("p-script").value,
+      logoId: document.getElementById("p-logo").value,
+      keyless: CREATE_KEYLESS,
+    });
+    document.getElementById("create-out").textContent = d.ok ? `slug: ${d.slug}\n\nloadstring(game:HttpGet("${d.loaderUrl}"))()` : JSON.stringify(d);
+    if (d.ok) loadProviderDropdowns();
+  } catch (e) { document.getElementById("create-out").textContent = "error: " + e.message; }
+  btn.textContent = t; btn.disabled = false;
+}
+
+async function createKey(btn) {
+  btn.disabled = true; const t = btn.textContent; btn.textContent = "...";
+  try {
+    const d = await api("/api/admin/key/create", "POST", {
+      provider: document.getElementById("k-provider").value,
+      expiresInDays: parseInt(document.getElementById("k-expires").value) || null,
+      note: document.getElementById("k-note").value,
+      maxUses: parseInt(document.getElementById("k-maxuses").value) || 1,
+    });
+    document.getElementById("key-out").textContent = d.ok ? `key: ${d.key}` : JSON.stringify(d);
+  } catch (e) { document.getElementById("key-out").textContent = "error: " + e.message; }
+  btn.textContent = t; btn.disabled = false;
+}
+
+async function loadUsers() {
+  const p = document.getElementById("u-provider").value;
+  const d = await api("/api/admin/users" + (p ? "?provider=" + encodeURIComponent(p) : ""));
+  const el = document.getElementById("users-out");
+  if (!d.ok || !d.users.length) { el.innerHTML = "<div class='empty'>no users yet</div>"; return; }
+  let html = "<table><tr><th>status</th><th>hwid</th><th>username</th><th>keys</th><th>last seen</th></tr>";
+  for (const u of d.users) {
+    const status = u.online ? "<span class='online-dot'></span>online" : "<span class='offline-dot'></span>offline";
+    const keys = u.keys.map(k => `<span class="key-chip ${k.banned ? "banned" : ""}">${k.key}<button class="btn-mini" onclick="toggleBan('${k.key}')">${k.banned ? "unban" : "ban"}</button></span>`).join("") || "<span style='color:#4a3a75'>—</span>";
+    html += `<tr><td>${status}</td><td style="font-family:inherit;font-size:10px">${u.hwid.slice(0, 14)}...</td><td>${u.username}</td><td>${keys}</td><td style="font-size:10px;color:#6a5a95">${new Date(u.lastSeen).toLocaleString("th-TH")}</td></tr>`;
+  }
+  html += "</table>"; el.innerHTML = html;
+}
+
+async function toggleBan(key) {
+  await api("/api/admin/key/toggle-ban", "POST", { key });
+  loadUsers();
+}
+
+async function loadProviders() {
+  const d = await api("/api/admin/providers");
+  const el = document.getElementById("providers-out");
+  document.getElementById("provider-detail").style.display = "none";
+  if (!d.ok || !d.providers.length) { el.innerHTML = "<div class='empty'>no providers yet</div>"; return; }
+  let html = "<table><tr><th>id</th><th>slug</th><th>name</th><th>hits</th><th>status</th><th>actions</th></tr>";
+  for (const p of d.providers) {
+    const enabled = p.enabled !== false;
+    html += "<tr>" +
+      "<td style='font-family:inherit;font-size:10px'>" + p.id + "</td>" +
+      "<td style='font-family:inherit;font-size:10px;color:#c4b5fd'>" + (p.slug || "—") + "</td>" +
+      "<td>" + p.name + "</td>" +
+      "<td>" + p.hits + "</td>" +
+      "<td>" + (enabled ? "<span style='color:#4ade80'>● ON</span>" : "<span style='color:#ff5588'>● OFF</span>") + "</td>" +
+      "<td>" +
+        "<button class='btn-mini' onclick=\"viewProvider('" + p.id + "')\">view</button>" +
+        "<button class='btn-mini' onclick=\"document.getElementById('provider-detail').style.display='none'\">close</button>" +
+        "<button class='btn-mini' onclick=\"deleteProvider('" + p.id + "','" + p.name + "')\" style='border-color:#ff5588;color:#ff5588'>del</button>" +
+      "</td>" +
+    "</tr>";
+  }
+  html += "</table>"; el.innerHTML = html;
+}
+
+async function viewProvider(id) {
+  const d = await api("/api/admin/provider/" + id);
+  const el = document.getElementById("provider-detail");
+  el.style.display = "block";
+  if (!d.ok) { el.innerHTML = "<div class='empty'>error</div>"; return; }
+
+  const p = d.provider;
+  const s = d.stats;
+  const enabled = p.enabled !== false;
+  const mode = p.keyless ? "🔓 KEYLESS" : "🔒 KEY";
+
+  let html = "<div class='detail-title'>" + p.name + "</div>" +
+  "<div class='detail-sub'>id: <code>" + p.id + "</code> · slug: <code>" + (p.slug || "—") + "</code> · logo: <code>" + (p.logoId || "—") + "</code> · script: " + p.scriptLength + " chars · mode: <b>" + mode + "</b></div>" +
+  "<div class='detail-grid'>" +
+    "<div class='detail-stat'><div class='v'>" + s.totalUsers + "</div><div class='l'>users</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + s.onlineUsers + "</div><div class='l'>online</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + s.totalKeys + "</div><div class='l'>keys</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + p.hits + "</div><div class='l'>hits</div></div>" +
+  "</div>" +
+  "<div class='detail-tabs'>" +
+    "<button class='detail-tab active' onclick=\"switchDetailTab(this,'keys-" + id + "')\">keys (" + d.keys.length + ")</button>" +
+    "<button class='detail-tab' onclick=\"switchDetailTab(this,'users-" + id + "')\">users (" + d.users.length + ")</button>" +
+  "</div>";
+
+  html += "<div id='keys-" + id + "' class='detail-panel'>";
+  if (d.keys.length) {
+    html += "<table><tr><th>key</th><th>hwid</th><th>note</th><th>status</th><th>actions</th></tr>";
+    for (const k of d.keys) {
+      html += "<tr>" +
+        "<td style='font-family:inherit;font-size:9px'>" + k.key.slice(0,16) + "...</td>" +
+        "<td style='font-family:inherit;font-size:9px'>" + (k.hwid || "—") + "</td>" +
+        "<td>" + (k.note || "—") + "</td>" +
+        "<td>" + (k.banned ? "<span style='color:#ff5588'>banned</span>" : "<span style='color:#4ade80'>active</span>") + "</td>" +
+        "<td>" +
+          "<button class='btn-mini' onclick=\"viewKey('" + k.key + "')\">view</button>" +
+          "<button class='btn-mini' onclick=\"toggleKeyBan('" + k.key + "','" + id + "')\">" + (k.banned ? "unban" : "ban") + "</button>" +
+          "<button class='btn-mini' onclick=\"copyKey('" + k.key + "')\">copy</button>" +
+          "<button class='btn-mini' onclick=\"deleteKey('" + k.key + "','" + id + "')\" style='border-color:#ff5588;color:#ff5588'>del</button>" +
+        "</td>" +
+      "</tr>";
+    }
+    html += "</table>";
+  } else { html += "<div class='empty'>no keys</div>"; }
+  html += "</div>";
+
+  html += "<div id='users-" + id + "' class='detail-panel' style='display:none'>";
+  if (d.users.length) {
+    html += "<table><tr><th>status</th><th>username</th><th>hwid</th><th>last seen</th></tr>";
+    for (const u of d.users) {
+      html += "<tr>" +
+        "<td>" + (u.online ? "<span class='online-dot'></span>online" : "<span class='offline-dot'></span>offline") + "</td>" +
+        "<td>" + u.username + "</td>" +
+        "<td style='font-family:inherit;font-size:10px'>" + u.hwid + "</td>" +
+        "<td style='font-size:10px;color:#6a5a95'>" + new Date(u.lastSeen).toLocaleString("th-TH") + "</td>" +
+      "</tr>";
+    }
+    html += "</table>";
+  } else { html += "<div class='empty'>no users yet</div>"; }
+  html += "</div>";
+
+  html += "<div class='action-row'>" +
+    "<button class='btn-sm " + (p.keyless ? "btn-toggle-on" : "btn-toggle-off") + "' onclick=\"toggleKeyless('" + id + "'," + (!p.keyless) + ").then(()=>viewProvider('" + id + "'))\">" +
+      (p.keyless ? "🔓 KEYLESS — click to disable" : "🔒 KEYLESS — click to enable") +
+    "</button>" +
+    "<button class='btn-sm " + (enabled ? "btn-toggle-on" : "btn-toggle-off") + "' onclick=\"toggleProvider('" + id + "').then(()=>viewProvider('" + id + "'))\">" +
+      (enabled ? "● ENABLED — click to disable" : "● DISABLED — click to enable") +
+    "</button>" +
+    "<button class='btn-sm btn-copy' onclick=\"editProvider('" + id + "')\">edit script</button>" +
+    "<button class='btn-sm btn-copy' onclick=\"copyLoader('" + id + "','" + (p.slug || "") + "')\">copy loader</button>" +
+    "<button class='btn-sm btn-danger' onclick=\"deleteProvider('" + id + "','" + p.name + "')\">delete</button>" +
+  "</div>";
+
+  html += "<div id='edit-" + id + "' style='display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-soft)'>" +
+    "<div class='detail-title'>Edit Provider</div>" +
+    "<label>Provider Name</label>" +
+    "<input id='edit-name-" + id + "' />" +
+    "<label>Logo (Roblox Asset ID)</label>" +
+    "<input id='edit-logo-" + id + "' placeholder='1234567890' />" +
+    "<label>Script Source (Lua)</label>" +
+    "<textarea id='edit-script-" + id + "' style='min-height:250px'></textarea>" +
+    "<label>Mode</label>" +
+    "<div id='edit-keyless-toggle-" + id + "' class='toggle-box' onclick=\"toggleEditKeyless('" + id + "')\">" +
+      "<div id='edit-keyless-box-" + id + "' class='toggle-check'>" + (p.keyless ? "✓" : "") + "</div>" +
+      "<div style='flex:1;'><div class='toggle-title'>🔓 Keyless Mode</div><div class='toggle-sub'>ไม่ต้องใช้คีย์</div></div>" +
+    "</div>" +
+    "<div class='action-row'>" +
+      "<button class='btn-sm btn-toggle-on' onclick=\"saveEdit('" + id + "')\">save</button>" +
+      "<button class='btn-sm' style='background:transparent;color:#c4b5fd;border:1px solid var(--accent)' onclick=\"document.getElementById('edit-" + id + "').style.display='none'\">cancel</button>" +
+    "</div>" +
+  "</div>";
+
+  el.innerHTML = html;
+
+  if (p.keyless) {
+    const box = document.getElementById("edit-keyless-toggle-" + id);
+    if (box) box.classList.add("on");
+  }
+}
+
+function toggleEditKeyless(id) {
+  const box = document.getElementById("edit-keyless-box-" + id);
+  const parent = document.getElementById("edit-keyless-toggle-" + id);
+  if (parent.classList.contains("on")) {
+    parent.classList.remove("on");
+    box.textContent = "";
+  } else {
+    parent.classList.add("on");
+    box.textContent = "✓";
+  }
+}
+
+function switchDetailTab(btn, id) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll(".detail-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const panels = parent.parentElement.querySelectorAll(".detail-panel");
+  panels.forEach(p => p.style.display = "none");
+  document.getElementById(id).style.display = "block";
+}
+
+async function toggleProvider(id) { return await api("/api/admin/provider/" + id + "/toggle", "POST"); }
+async function toggleKeyless(id, newState) { return await api("/api/admin/provider/" + id + "/update", "POST", { keyless: newState }); }
+
+async function deleteProvider(id, name) {
+  if (!confirm("Delete provider " + name + "? This will also delete all its keys. Cannot undo.")) return;
+  const d = await api("/api/admin/provider/" + id, "DELETE");
+  if (d.ok) { loadProviders(); loadProviderDropdowns(); document.getElementById("provider-detail").style.display = "none"; }
+}
+
+function copyLoader(id, slug) {
+  const url = slug ? (location.origin + "/api/v1/loader/" + slug + ".lua") : (location.origin + "/loader.lua?provider=" + id);
+  const code = 'loadstring(game:HttpGet("' + url + '"))()';
+  navigator.clipboard.writeText(code).then(() => alert("copied:\n\n" + code)).catch(() => prompt("copy:", code));
+}
+
+async function toggleKeyBan(key, providerId) {
+  await api("/api/admin/key/toggle-ban", "POST", { key });
+  viewProvider(providerId);
+}
+
+async function deleteKey(key, providerId) {
+  if (!confirm("Delete key " + key.slice(0, 20) + "...? Cannot undo.")) return;
+  const d = await api("/api/admin/key/" + encodeURIComponent(key), "DELETE");
+  if (d.ok) viewProvider(providerId);
+}
+
+function copyKey(key) {
+  navigator.clipboard.writeText(key).then(() => alert("copied: " + key)).catch(() => prompt("copy:", key));
+}
+
+async function editProvider(id) {
+  const el = document.getElementById("edit-" + id);
+  if (el.style.display === "block") { el.style.display = "none"; return; }
+  const d = await api("/api/admin/provider/" + id + "/script");
+  if (!d.ok) { alert("error loading script"); return; }
+  document.getElementById("edit-name-" + id).value = d.name || "";
+  document.getElementById("edit-logo-" + id).value = d.logoId || "";
+  document.getElementById("edit-script-" + id).value = d.script || "";
+
+  const box = document.getElementById("edit-keyless-box-" + id);
+  const parent = document.getElementById("edit-keyless-toggle-" + id);
+  if (d.keyless === true) {
+    parent.classList.add("on"); box.textContent = "✓";
+  } else {
+    parent.classList.remove("on"); box.textContent = "";
+  }
+
+  el.style.display = "block";
+  el.scrollIntoView({ behavior: "smooth" });
+}
+
+async function saveEdit(id) {
+  const parent = document.getElementById("edit-keyless-toggle-" + id);
+  const isKeyless = parent.classList.contains("on");
+
+  const d = await api("/api/admin/provider/" + id + "/update", "POST", {
+    name: document.getElementById("edit-name-" + id).value,
+    logoId: document.getElementById("edit-logo-" + id).value,
+    script: document.getElementById("edit-script-" + id).value,
+    keyless: isKeyless,
+  });
+  if (d.ok) { alert("saved!"); document.getElementById("edit-" + id).style.display = "none"; viewProvider(id); loadProviderDropdowns(); }
+  else { alert("error: " + JSON.stringify(d)); }
+}
+
+async function loadAllProviders() {
+  const d = await api("/api/admin/all-providers");
+  const el = document.getElementById("all-providers-out");
+  document.getElementById("all-provider-detail").style.display = "none";
+  if (!d.ok || !d.providers.length) { el.innerHTML = "<div class='empty'>no providers yet</div>"; return; }
+  let html = "<table><tr><th>owner</th><th>slug</th><th>name</th><th>mode</th><th>hits</th><th>keys</th><th>status</th><th>actions</th></tr>";
+  for (const p of d.providers) {
+    const enabled = p.enabled !== false;
+    const mode = p.keyless ? "<span style='color:#4ade80'>🔓</span>" : "<span style='color:#fbbf24'>🔒</span>";
+    html += "<tr>" +
+      "<td style='font-size:10px;color:#6a5a95'>" + p.ownerEmail + "</td>" +
+      "<td style='font-family:inherit;font-size:10px;color:#c4b5fd'>" + (p.slug || "—") + "</td>" +
+      "<td>" + p.name + "</td>" +
+      "<td>" + mode + "</td>" +
+      "<td>" + p.hits + "</td>" +
+      "<td>" + p.keyCount + "</td>" +
+      "<td>" + (enabled ? "<span style='color:#4ade80'>● ON</span>" : "<span style='color:#ff5588'>● OFF</span>") + "</td>" +
+      "<td>" +
+        "<button class='btn-mini' onclick=\"viewAllProvider('" + p.id + "')\">view</button>" +
+        "<button class='btn-mini' onclick=\"copyLoader('" + p.id + "','" + (p.slug || "") + "')\">loader</button>" +
+      "</td>" +
+    "</tr>";
+  }
+  html += "</table>"; el.innerHTML = html;
+}
+
+async function viewAllProvider(id) {
+  const d = await api("/api/admin/all-provider/" + id);
+  const el = document.getElementById("all-provider-detail");
+  el.style.display = "block";
+  if (!d.ok) { el.innerHTML = "<div class='empty'>error</div>"; return; }
+
+  const p = d.provider; const s = d.stats;
+  const mode = p.keyless ? "🔓 KEYLESS" : "🔒 KEY";
+
+  let html = "<div class='detail-title'>" + p.name + "</div>" +
+  "<div class='detail-sub'>id: <code>" + p.id + "</code> · owner: <code>" + p.ownerEmail + "</code> · slug: <code>" + (p.slug || "—") + "</code> · script: " + p.scriptLength + " chars · mode: <b>" + mode + "</b></div>" +
+  "<div class='detail-grid'>" +
+    "<div class='detail-stat'><div class='v'>" + s.totalUsers + "</div><div class='l'>users</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + s.onlineUsers + "</div><div class='l'>online</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + s.totalKeys + "</div><div class='l'>keys</div></div>" +
+    "<div class='detail-stat'><div class='v'>" + p.hits + "</div><div class='l'>hits</div></div>" +
+  "</div>" +
+  "<div class='detail-tabs'>" +
+    "<button class='detail-tab active' onclick=\"switchDetailTab(this,'all-keys-" + id + "')\">keys (" + d.keys.length + ")</button>" +
+    "<button class='detail-tab' onclick=\"switchDetailTab(this,'all-users-" + id + "')\">users (" + d.users.length + ")</button>" +
+  "</div>";
+
+  html += "<div id='all-keys-" + id + "' class='detail-panel'>";
+  if (d.keys.length) {
+    html += "<table><tr><th>key</th><th>hwid</th><th>note</th><th>status</th></tr>";
+    for (const k of d.keys) {
+      html += "<tr>" +
+        "<td style='font-family:inherit;font-size:9px'>" + k.key.slice(0,16) + "...</td>" +
+        "<td style='font-family:inherit;font-size:9px'>" + (k.hwid || "—") + "</td>" +
+        "<td>" + (k.note || "—") + "</td>" +
+        "<td>" + (k.banned ? "<span style='color:#ff5588'>banned</span>" : "<span style='color:#4ade80'>active</span>") + "</td>" +
+      "</tr>";
+    }
+    html += "</table>";
+  } else { html += "<div class='empty'>no keys</div>"; }
+  html += "</div>";
+
+  html += "<div id='all-users-" + id + "' class='detail-panel' style='display:none'>";
+  if (d.users.length) {
+    html += "<table><tr><th>status</th><th>username</th><th>hwid</th><th>last seen</th></tr>";
+    for (const u of d.users) {
+      html += "<tr>" +
+        "<td>" + (u.online ? "<span class='online-dot'></span>online" : "<span class='offline-dot'></span>offline") + "</td>" +
+        "<td>" + u.username + "</td>" +
+        "<td style='font-family:inherit;font-size:10px'>" + u.hwid + "</td>" +
+        "<td style='font-size:10px;color:#6a5a95'>" + new Date(u.lastSeen).toLocaleString("th-TH") + "</td>" +
+      "</tr>";
+    }
+    html += "</table>";
+  } else { html += "<div class='empty'>no users yet</div>"; }
+  html += "</div>";
+
+  html += "<div class='action-row'>" +
+    "<button class='btn-sm btn-copy' onclick=\"editAllProvider('" + id + "')\">edit script</button>" +
+    "<button class='btn-sm btn-copy' onclick=\"copyLoader('" + id + "','" + (p.slug || "") + "')\">copy loader</button>" +
+  "</div>";
+
+  html += "<div id='edit-all-" + id + "' style='display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-soft)'>" +
+    "<div class='detail-title'>Edit Provider Script</div>" +
+    "<label>Script Source (Lua)</label>" +
+    "<textarea id='edit-all-script-" + id + "' style='min-height:250px'></textarea>" +
+    "<div class='action-row'>" +
+      "<button class='btn-sm btn-toggle-on' onclick=\"saveEditAll('" + id + "')\">save</button>" +
+      "<button class='btn-sm' style='background:transparent;color:#c4b5fd;border:1px solid var(--accent)' onclick=\"document.getElementById('edit-all-" + id + "').style.display='none'\">cancel</button>" +
+    "</div>" +
+  "</div>";
+
+  el.innerHTML = html;
+}
+
+async function editAllProvider(id) {
+  const el = document.getElementById("edit-all-" + id);
+  if (el.style.display === "block") { el.style.display = "none"; return; }
+  const d = await api("/api/admin/all-provider/" + id + "/script");
+  if (!d.ok) { alert("error loading script"); return; }
+  document.getElementById("edit-all-script-" + id).value = d.script || "";
+  el.style.display = "block";
+  el.scrollIntoView({ behavior: "smooth" });
+}
+
+async function saveEditAll(id) {
+  const d = await api("/api/admin/all-provider/" + id + "/update", "POST", {
+    script: document.getElementById("edit-all-script-" + id).value,
+  });
+  if (d.ok) { alert("saved!"); document.getElementById("edit-all-" + id).style.display = "none"; viewAllProvider(id); }
+  else { alert("error: " + JSON.stringify(d)); }
+}
+
+async function createAccessKey(btn) {
+  btn.disabled = true; const t = btn.textContent; btn.textContent = "...";
+  try {
+    const d = await api("/api/admin/access-key/create", "POST", {
+      type: document.getElementById("ak-type").value,
+      expiresInDays: parseInt(document.getElementById("ak-days").value) || null,
+      note: document.getElementById("ak-note").value,
+      maxUses: parseInt(document.getElementById("ak-maxuses").value) || 1,
+    });
+    if (d.ok) { document.getElementById("ak-out").innerHTML = "<div class='keygen-box'><code>" + d.key + "</code><button onclick=\"copyKey('" + d.key + "')\">copy</button></div>"; }
+    else { document.getElementById("ak-out").innerHTML = "<div class='out'>error: " + JSON.stringify(d) + "</div>"; }
+  } catch (e) { document.getElementById("ak-out").innerHTML = "<div class='out'>error: " + e.message + "</div>"; }
+  btn.textContent = t; btn.disabled = false;
+}
+
+async function loadAccessKeys() {
+  const d = await api("/api/admin/access-key/list");
+  const el = document.getElementById("ak-list");
+  if (!d.ok || !d.keys.length) { el.innerHTML = "<div class='empty'>no keys yet</div>"; return; }
+  let html = "<table><tr><th>type</th><th>key</th><th>used by</th><th>status</th><th>actions</th></tr>";
+  for (const k of d.keys) {
+    const usedCount = k.usedCount || 0; const maxUses = k.maxUses || 1;
+    let status;
+    if (usedCount === 0) { status = "<span style='color:#4ade80'>available</span>"; }
+    else if (usedCount >= maxUses) { status = "<span style='color:#6a5a95'>used (" + usedCount + "/" + maxUses + ")</span>"; }
+    else { status = "<span style='color:#fbbf24'>partial (" + usedCount + "/" + maxUses + ")</span>"; }
+    html += "<tr>" +
+      "<td><span class='badge badge-" + k.type + "'>" + k.type + "</span></td>" +
+      "<td style='font-family:inherit;font-size:9px'>" + k.key.slice(0, 24) + "...</td>" +
+      "<td style='font-size:10px;color:#6a5a95'>" + (k.usedByEmail || "—") + "</td>" +
+      "<td>" + status + "</td>" +
+      "<td>" +
+        "<button class='btn-mini' onclick=\"viewAccessKey('" + k.key + "')\">view</button>" +
+        "<button class='btn-mini' onclick=\"copyKey('" + k.key + "')\">copy</button>" +
+        "<button class='btn-mini' onclick=\"deleteAccessKey('" + k.key + "')\" style='border-color:#ff5588;color:#ff5588'>del</button>" +
+      "</td>" +
+    "</tr>";
+  }
+  html += "</table>"; el.innerHTML = html;
+}
+
+async function deleteAccessKey(key) {
+  if (!confirm("Delete this access key? Cannot undo.")) return;
+  const d = await api("/api/admin/access-key/" + encodeURIComponent(key), "DELETE");
+  if (d.ok) loadAccessKeys();
+}
+
+async function loadSuperUsers() {
+  const d = await api("/api/super/users");
+  const el = document.getElementById("super-users-out");
+  if (!d.ok || !d.users.length) { el.innerHTML = "<div class='empty'>no users yet</div>"; return; }
+  let html = "<table><tr><th>email</th><th>role</th><th>status</th><th>providers</th><th>joined</th><th>actions</th></tr>";
+  for (const u of d.users) {
+    const roleBadge = u.role === "super" ? "<span class='badge badge-super'>super</span>" :
+                      u.role === "admin" ? "<span class='badge badge-admin'>admin</span>" :
+                      "<span class='badge badge-user'>user</span>";
+    const statusBadge = u.banned ? "<span style='color:#ff5588'>● BANNED</span>" : "<span style='color:#4ade80'>● ACTIVE</span>";
+    let actions = "";
+    if (u.role !== "super") {
+      if (u.role === "admin") { actions += "<button class='btn-mini' onclick=\"demoteUser('" + u.email + "')\">demote</button>"; }
+      else { actions += "<button class='btn-mini' onclick=\"promoteUser('" + u.email + "')\">promote</button>"; }
+      if (u.banned) { actions += "<button class='btn-mini' onclick=\"unbanUser('" + u.email + "')\">unban</button>"; }
+      else { actions += "<button class='btn-mini' onclick=\"banUser('" + u.email + "')\" style='border-color:#ff5588;color:#ff5588'>ban</button>"; }
+      actions += "<button class='btn-mini' onclick=\"deleteUser('" + u.email + "'," + u.providerCount + ")\" style='border-color:#ff0000;color:#ff4444'>del</button>";
+    } else { actions = "<span style='color:#6a5a95;font-size:10px'>protected</span>"; }
+    html += "<tr>" +
+      "<td style='font-size:10px'>" + u.email + "</td>" +
+      "<td>" + roleBadge + "</td>" +
+      "<td>" + statusBadge + "</td>" +
+      "<td>" + u.providerCount + "</td>" +
+      "<td style='font-size:10px;color:#6a5a95'>" + new Date(u.createdAt).toLocaleDateString("th-TH") + "</td>" +
+      "<td style='white-space:nowrap'>" + actions + "</td>" +
+    "</tr>";
+  }
+  html += "</table>"; el.innerHTML = html;
+}
+
+async function promoteUser(email) { if (!confirm("Promote " + email + " to admin?")) return; const d = await api("/api/super/user/promote", "POST", { email }); if (d.ok) loadSuperUsers(); }
+async function demoteUser(email) { if (!confirm("Demote " + email + " to user?")) return; const d = await api("/api/super/user/demote", "POST", { email }); if (d.ok) loadSuperUsers(); }
+async function banUser(email) { if (!confirm("Ban " + email + "?")) return; const d = await api("/api/super/user/ban", "POST", { email }); if (d.ok) { alert("banned"); loadSuperUsers(); } else { alert("error: " + (d.error || "unknown")); } }
+async function unbanUser(email) { if (!confirm("Unban " + email + "?")) return; const d = await api("/api/super/user/unban", "POST", { email }); if (d.ok) { alert("unbanned"); loadSuperUsers(); } else { alert("error: " + (d.error || "unknown")); } }
+
+async function deleteUser(email, providerCount) {
+  const msg = "Delete user " + email + "?\n\nจะลบถาวร:\n- บัญชี user\n- " + providerCount + " provider\n- keys ทั้งหมด\n\n⚠️ ลบแล้วกู้คืนไม่ได้";
+  if (!confirm(msg)) return;
+  if (!confirm("แน่ใจ 100% ไหม?")) return;
+  const d = await api("/api/super/user/" + encodeURIComponent(email), "DELETE");
+  if (d.ok) { alert("deleted — providers: " + (d.deletedProviders || 0)); loadSuperUsers(); }
+  else { alert("error: " + (d.error || "unknown")); }
+}
+
+async function viewKey(key) {
+  try {
+    const d = await api("/api/admin/key/" + encodeURIComponent(key));
+    if (!d.ok) { alert("error loading key"); return; }
+    const k = d.key;
+    const modal = document.getElementById("key-modal");
+    const body = document.getElementById("key-modal-body");
+
+    let expireHtml = "ไม่หมดอายุ (never)"; let expireColor = "#4ade80"; let expireDetail = "";
+    if (k.expires) {
+      if (k.isExpired) { expireHtml = "⚠️ หมดอายุแล้ว"; expireColor = "#ff5588"; }
+      else {
+        const parts = [];
+        if (k.daysLeft > 0) parts.push(k.daysLeft + " วัน");
+        if (k.hoursLeft > 0) parts.push(k.hoursLeft + " ชั่วโมง");
+        if (k.daysLeft === 0 && k.hoursLeft === 0) parts.push(k.minutesLeft + " นาที");
+        expireHtml = parts.join(" ");
+        expireColor = k.daysLeft < 3 ? "#ff5588" : k.daysLeft < 7 ? "#fbbf24" : "#4ade80";
+      }
+      expireDetail = new Date(k.expires).toLocaleString("th-TH");
+    }
+
+    const statusHtml = k.banned ? "<span style='color:#ff5588'>● BANNED</span>" : k.isExpired ? "<span style='color:#ff5588'>● EXPIRED</span>" : "<span style='color:#4ade80'>● ACTIVE</span>";
+    const hwidCount = k.hwids ? k.hwids.length : (k.hwid ? 1 : 0);
+    const maxUses = k.maxUses || 1;
+
+    let hwidListHtml = "";
+    if (k.hwids && k.hwids.length) {
+      hwidListHtml = k.hwids.map(function(h, i) { return "<div style='font-size:10px;'>" + (i+1) + ". " + h + "</div>"; }).join("");
+    } else if (k.hwid) { hwidListHtml = "<div style='font-size:10px;'>1. " + k.hwid + "</div>"; }
+    else { hwidListHtml = "<span style='color:#4a3a75;font-size:10px;'>ยังไม่ผูก</span>"; }
+
+    body.innerHTML =
+      "<div style='display:grid;gap:14px;'>" +
+        "<div><label>Key</label><code id='km-key' style='display:block;font-family:inherit;font-size:12px;color:#c4b5fd;background:rgba(139,92,246,.1);padding:10px 12px;word-break:break-all;border:1px solid var(--border-soft);'>" + k.key + "</code></div>" +
+        "<div><label>Provider</label><div style='font-size:12px;color:#f0eaff;'>" + k.providerName + " <code style='font-size:10px;color:#6a5a95'>(" + k.providerId + ")</code></div></div>" +
+        "<div><label>Status</label><div style='font-size:12px;'>" + statusHtml + "</div></div>" +
+        "<div><label>HWID (" + hwidCount + " / " + maxUses + ")</label><div style='font-family:inherit;word-break:break-all;'>" + hwidListHtml + "</div>" +
+          (k.hwidResetAt ? "<div style='font-size:10px;color:#6a5a95;margin-top:4px;'>reset ล่าสุด: " + new Date(k.hwidResetAt).toLocaleString("th-TH") + "</div>" : "") + "</div>" +
+        "<div><label>หมดอายุ</label><div style='font-size:12px;color:" + expireColor + ";font-weight:700;'>" + expireHtml + "</div>" +
+          (expireDetail ? "<div style='font-size:10px;color:#6a5a95;margin-top:4px;'>" + expireDetail + "</div>" : "") + "</div>" +
+        "<div><label>Note</label><div style='font-size:12px;color:#6a5a95;'>" + (k.note || "—") + "</div></div>" +
+        "<div><label>สร้างเมื่อ</label><div style='font-size:12px;color:#6a5a95;'>" + new Date(k.createdAt).toLocaleString("th-TH") + "</div></div>" +
+        (k.lastUsed ? "<div><label>ใช้ล่าสุด</label><div style='font-size:12px;color:#6a5a95;'>" + new Date(k.lastUsed).toLocaleString("th-TH") + " โดย " + (k.lastUser || "unknown") + "</div></div>" : "") +
+        
+        "<div style='margin-top:8px;border-top:1px solid var(--border-soft);padding-top:14px;'>" +
+          "<label style='margin-bottom:8px;'>ปรับเวลา (วัน)</label>" +
+          "<div style='display:flex;gap:6px;'>" +
+            "<input id='km-adjust-input' type='number' min='1' value='30' style='flex:1;' />" +
+            "<button class='btn-sm btn-toggle-on' onclick=\"adjustKeyTime('" + k.key + "', 1)\" style='padding:0 12px;'>+ เพิ่ม</button>" +
+            "<button class='btn-sm btn-toggle-off' onclick=\"adjustKeyTime('" + k.key + "', -1)\" style='padding:0 12px;'>− ลด</button>" +
+          "</div>" +
+          "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('km-adjust-input').value=7\">7d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('km-adjust-input').value=30\">30d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('km-adjust-input').value=90\">90d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('km-adjust-input').value=365\">1y</button>" +
+          "</div>" +
+        "</div>" +
+        
+        "<div style='margin-top:8px;'><button class='btn-sm btn-danger' style='width:100%;padding:12px;' onclick=\"resetHwid('" + k.key + "')\">🔄 RESET HWID</button></div>" +
+      "</div>";
+
+    modal.style.display = "flex";
+  } catch (e) { alert("error: " + e.message); }
+}
+
+async function adjustKeyTime(key, direction) {
+  const input = document.getElementById("km-adjust-input");
+  const days = parseInt(input.value);
+  
+  if (!days || days < 1) { alert("ใส่จำนวนวันก่อน"); return; }
+  
+  const finalDays = days * direction;
+  const action = direction > 0 ? "เพิ่ม" : "ลด";
+  
+  if (!confirm(action + "เวลา " + days + " วัน?")) return;
+
+  try {
+    const d = await api("/api/admin/key/adjust-time", "POST", { key, days: finalDays });
+    if (d.ok) {
+      alert(action + "เวลาสำเร็จ\nหมดอายุใหม่: " + new Date(d.newExpires).toLocaleString("th-TH"));
+      viewKey(key);
+    } else {
+      alert("error: " + (d.error || "unknown"));
+    }
+  } catch (e) {
+    alert("error: " + e.message);
+  }
+}
+
+function closeKeyModal() { document.getElementById("key-modal").style.display = "none"; }
+
+async function resetHwid(key) {
+  if (!confirm("Reset HWID ของ key นี้?")) return;
+  try {
+    const d = await api("/api/admin/key/reset-hwid", "POST", { key });
+    if (d.ok) { alert("reset สำเร็จ"); viewKey(key); }
+    else { alert("error: " + (d.error || "unknown")); }
+  } catch (e) { alert("error: " + e.message); }
+}
+
+document.getElementById("key-modal").addEventListener("click", function(e) {
+  if (e.target === this) closeKeyModal();
+});
+
+async function viewAccessKey(key) {
+  try {
+    const d = await api("/api/admin/access-key/detail/" + encodeURIComponent(key));
+    if (!d.ok) { alert("error loading key"); return; }
+    const k = d.key;
+    const modal = document.getElementById("accesskey-modal");
+    const body = document.getElementById("accesskey-modal-body");
+
+    let expireHtml = "ไม่หมดอายุ (never)"; let expireColor = "#4ade80"; let expireDetail = "";
+    if (k.expires) {
+      if (k.isExpired) { expireHtml = "⚠️ หมดอายุแล้ว"; expireColor = "#ff5588"; }
+      else {
+        const parts = [];
+        if (k.daysLeft > 0) parts.push(k.daysLeft + " วัน");
+        if (k.hoursLeft > 0) parts.push(k.hoursLeft + " ชั่วโมง");
+        if (k.daysLeft === 0 && k.hoursLeft === 0) parts.push(k.minutesLeft + " นาที");
+        expireHtml = parts.join(" ");
+        expireColor = k.daysLeft < 3 ? "#ff5588" : k.daysLeft < 7 ? "#fbbf24" : "#4ade80";
+      }
+      expireDetail = new Date(k.expires).toLocaleString("th-TH");
+    }
+
+    const usedCount = k.usedCount || 0; const maxUses = k.maxUses || 1;
+    let statusHtml;
+    if (k.isExpired) { statusHtml = "<span style='color:#ff5588'>● EXPIRED</span>"; }
+    else if (usedCount >= maxUses) { statusHtml = "<span style='color:#6a5a95'>● USED (" + usedCount + "/" + maxUses + ")</span>"; }
+    else if (usedCount > 0) { statusHtml = "<span style='color:#fbbf24'>● PARTIAL (" + usedCount + "/" + maxUses + ")</span>"; }
+    else { statusHtml = "<span style='color:#4ade80'>● AVAILABLE (0/" + maxUses + ")</span>"; }
+
+    body.innerHTML =
+      "<div style='display:grid;gap:14px;'>" +
+        "<div><label>Key</label><code id='akm-key' style='display:block;font-family:inherit;font-size:12px;color:#c4b5fd;background:rgba(139,92,246,.1);padding:10px 12px;word-break:break-all;border:1px solid var(--border-soft);'>" + k.key + "</code></div>" +
+        "<div><label>Type</label><div><span class='badge badge-" + k.type + "'>" + k.type + "</span></div></div>" +
+        "<div><label>Status</label><div style='font-size:12px;'>" + statusHtml + "</div></div>" +
+        (k.usedByUsers && k.usedByUsers.length ?
+          "<div><label>Used By (" + k.usedByUsers.length + " / " + maxUses + ")</label><div style='font-size:11px;color:#6a5a95;'>" +
+            k.usedByUsers.map(function(u, i) { return "<div>" + (i+1) + ". " + (u.email || "unknown") + " — " + (u.usedAt ? new Date(u.usedAt).toLocaleString("th-TH") : "") + "</div>"; }).join("") + "</div></div>"
+          : (k.usedByEmail ? "<div><label>Used By</label><div style='font-size:12px;color:#6a5a95;'>" + k.usedByEmail + "<br>" + (k.usedAt ? new Date(k.usedAt).toLocaleString("th-TH") : "") + "</div></div>" : "")) +
+        "<div><label>หมดอายุ</label><div style='font-size:12px;color:" + expireColor + ";font-weight:700;'>" + expireHtml + "</div>" +
+          (expireDetail ? "<div style='font-size:10px;color:#6a5a95;margin-top:4px;'>" + expireDetail + "</div>" : "") + "</div>" +
+        "<div><label>Note</label><div style='font-size:12px;color:#6a5a95;'>" + (k.note || "—") + "</div></div>" +
+        "<div><label>สร้างเมื่อ</label><div style='font-size:12px;color:#6a5a95;'>" + new Date(k.createdAt).toLocaleString("th-TH") + "</div></div>" +
+        (k.createdByEmail ? "<div><label>สร้างโดย</label><div style='font-size:12px;color:#6a5a95;'>" + k.createdByEmail + "</div></div>" : "") +
+        "<div style='margin-top:8px;border-top:1px solid var(--border-soft);padding-top:14px;'>" +
+          "<label style='margin-bottom:8px;'>เพิ่มเวลา (วัน)</label>" +
+          "<div style='display:flex;gap:6px;'><input id='ak-extend-input' type='number' min='1' value='30' style='flex:1;' /><button class='btn-sm btn-toggle-on' onclick=\"extendAccessKey('" + k.key + "')\" style='padding:0 16px;'>ต่ออายุ</button></div>" +
+          "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('ak-extend-input').value=7\">7d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('ak-extend-input').value=30\">30d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('ak-extend-input').value=90\">90d</button>" +
+            "<button class='btn-mini' onclick=\"document.getElementById('ak-extend-input').value=365\">1y</button>" +
+          "</div>" +
+        "</div>" +
+      "</div>";
+
+    modal.style.display = "flex";
+  } catch (e) { alert("error: " + e.message); }
+}
+
+function closeAccessKeyModal() { document.getElementById("accesskey-modal").style.display = "none"; }
+
+async function extendAccessKey(key) {
+  const days = parseInt(document.getElementById("ak-extend-input").value);
+  if (!days || days < 1) { alert("ใส่จำนวนวันก่อน"); return; }
+  if (!confirm("เพิ่มเวลา " + days + " วัน?")) return;
+  try {
+    const d = await api("/api/admin/access-key/extend", "POST", { key, days });
+    if (d.ok) {
+      alert("ต่ออายุสำเร็จ\nหมดอายุใหม่: " + new Date(d.newExpires).toLocaleString("th-TH"));
+      viewAccessKey(key);
+      if (typeof loadAccessKeys === "function") loadAccessKeys();
+    } else { alert("error: " + (d.error || "unknown")); }
+  } catch (e) { alert("error: " + e.message); }
+}
+
+document.getElementById("accesskey-modal").addEventListener("click", function(e) {
+  if (e.target === this) closeAccessKeyModal();
+});
+
+checkAuth();
+</script>
+</body>
+</html>
